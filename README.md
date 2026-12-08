@@ -1,8 +1,16 @@
 # BBO-labelgui-qt
 GUI for guided data labeling
 
+## Installation
+```sh
+pip install bbo-labelgui-qt
+```
+SVG sketches additionally need the native cairo library (see [Sketch files](#sketch-files)).
+Standalone applications that need no Python installation are attached to each
+[GitHub release](https://github.com/bbo-lab/bbo-labelgui-qt/releases).
+
 ## Running
-1. Run with `python -m labelgui [options ...]`
+1. Run with `labelgui [options ...]` or `python -m labelgui [options ...]`
 
 The default INFO console output lists directly opened files: user defaults, job
 configuration, videos, timestamp CSVs, sketches and their images, editable labels,
@@ -57,7 +65,7 @@ To manipulate i.e. merge, add labels files, see `--help` for available options.
 
 ## Job configuration
 
-See [example/labelgui_cfg.yml](example/labelgui_cfg.yml) for a documented config
+See [example/labelgui_cfg.yml](https://github.com/bbo-lab/bbo-labelgui-qt/blob/main/example/labelgui_cfg.yml) for a documented config
 covering recordings, sketches, camera timestamps, reference labels, saving, and
 controls. Supply your own videos and adjust its paths before opening the job.
 
@@ -129,7 +137,7 @@ are also supported. Coordinates are `[x, y]` in image pixels, with `[0, 0]` at t
 top-left, x increasing to the right and y downwards. Landmark order follows the
 YAML mapping order. The format version is required; currently `"1.0"` is supported.
 
-See [example/sketch.yml](example/sketch.yml) for a complete example with an included
+See [example/sketch.yml](https://github.com/bbo-lab/bbo-labelgui-qt/blob/main/example/sketch.yml) for a complete example with an included
 image. Existing `.npy` sketches continue to embed the image array and landmark
 dictionary without requiring a version field.
 
@@ -138,7 +146,7 @@ physical units. If only a `viewBox` is specified, its width and height determine
 the image size. Landmark coordinates refer to the rendered image's pixels, not
 the SVG's internal coordinates when its `viewBox` uses a different scale or origin.
 For a direct match, use `width="240" height="160" viewBox="0 0 240 160"`.
-Transparency is preserved. See [example/sketch_svg.yml](example/sketch_svg.yml).
+Transparency is preserved. See [example/sketch_svg.yml](https://github.com/bbo-lab/bbo-labelgui-qt/blob/main/example/sketch_svg.yml).
 SVG rendering uses [CairoSVG](https://cairosvg.org/documentation/), included in the
 project dependencies; its native Cairo library must also be available.
 
@@ -253,5 +261,19 @@ To build locally, install the package and PyInstaller, then run
 ## Development
 
 Application logic lives in `labelgui/core`; Qt views bind to a `LabelingSession`.
-See [architecture and testing](docs/architecture.md) for ownership, formats,
+See [architecture and testing](https://github.com/bbo-lab/bbo-labelgui-qt/blob/main/docs/architecture.md) for ownership, formats,
 threading, and examples of using the session without a GUI.
+
+### Publishing to PyPI
+Bump `__version__` in `labelgui/__init__.py` (or run `hatch version patch`), commit,
+and push a matching tag (`v0.2.3` for version `0.2.3`). The tag starts
+`.github/workflows/publish.yml`, which builds with hatch and uploads to PyPI through
+trusted publishing; it refuses tags that do not match the package version. Setup
+steps are in the workflow file's header.
+
+To publish by hand instead:
+
+```sh
+hatch build --clean   # writes the sdist and wheel to dist/
+hatch publish         # uploads dist/*; asks for a PyPI API token (user: __token__)
+```

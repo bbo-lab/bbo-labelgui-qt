@@ -1,0 +1,60 @@
+# Builds the sdist and wheel with hatch on every tag and uploads them to PyPI through
+# trusted publishing (OpenID Connect), so no API token is stored in the repository.
+#
+# One-time setup on PyPI (Account → Publishing → Add a new pending publisher, or the
+# project's Settings → Publishing once it exists): owner "bbo-lab", repository
+# "bbo-labelgui-qt", workflow "publish.yml", environment "pypi". Then create the "pypi"
+# environment in the GitHub repository (Settings → Environments); add required reviewers
+# there to approve each upload by hand.
+#
+# The build fails if the tag (with or without a leading "v") differs from __version__ in
+# labelgui/__init__.py, so a tag never publishes a mismatched version.
+name: Publish to PyPI
+
+on:
+  push:
+    tags: ["*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install hatch
+        run: python -m pip install --upgrade pip hatch
+      - name: Check that the tag matches the package version
+        run: |
+          version="$(hatch version)"
+          tag="${GITHUB_REF_NAME#v}"
+          if [ "$tag" != "$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package version $version."
+            exit 1
+          fi
+      - name: Build
+        run: hatch build --clean
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-package-distributions
+          path: dist/
+          retention-days: 7
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/bbo-labelgui-qt/
+    permissions:
+      id-token: write  # Lets PyPI verify that this workflow is the trusted publisher.
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: python-package-distributions
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

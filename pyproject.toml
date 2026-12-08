@@ -7,13 +7,24 @@ name = "bbo-labelgui-qt"
 dynamic = ["version"]
 description = "GUI for guided data labeling"
 readme = "README.md"
-license = "LGPL-3.0-or-later"
+license = "LGPL-2.1-or-later"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
 authors = [
     { name = "BBO-lab @ caesar", email = "kay-michael.voit@mpinb.mpg.de" },
 ]
+keywords = ["annotation", "labeling", "video", "pose estimation", "Qt"]
 classifiers = [
-    "License :: OSI Approved :: GNU Lesser General Public License v2 or later (LGPLv2+)",
+    "Development Status :: 4 - Beta",
+    "Environment :: X11 Applications :: Qt",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Image Processing",
 ]
 dependencies = [
     "bbo-bbo>=0.6.3",
@@ -30,8 +41,13 @@ dependencies = [
     "PyYAML",
 ]
 
+[project.scripts]
+labelgui = "labelgui.__main__:main"
+
 [project.urls]
-Homepage = "https://github.com/bbo-lab/acm-traingui"
+Homepage = "https://github.com/bbo-lab/bbo-labelgui-qt"
+Source = "https://github.com/bbo-lab/bbo-labelgui-qt"
+Issues = "https://github.com/bbo-lab/bbo-labelgui-qt/issues"
 
 [tool.hatch.version]
 path = "labelgui/__init__.py"
@@ -39,6 +55,11 @@ path = "labelgui/__init__.py"
 [tool.hatch.build.targets.sdist]
 include = [
     "/labelgui",
+    "/tests",
+    "/docs",
+    "/example",
+    "/README.md",
+    "/LICENSE",
 ]
 
 [tool.hatch.build.targets.wheel]
