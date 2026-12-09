@@ -5,6 +5,17 @@ GUI for guided data labeling
 ```sh
 pip install bbo-labelgui-qt
 ```
+On Windows with conda (e.g. Miniforge), install PySide6 from conda-forge first:
+pip's PySide6 can fail to start there with
+`ImportError: DLL load failed while importing QtWidgets: The specified procedure could not be found`.
+
+```sh
+conda install -c conda-forge pyside6
+pip install bbo-labelgui-qt
+```
+If pip's PySide6 is already installed, remove it first:
+`pip uninstall PySide6 PySide6-Essentials PySide6-Addons shiboken6`.
+
 SVG sketches additionally need the native cairo library (see [Sketch files](#sketch-files)).
 Standalone applications that need no Python installation are attached to each
 [GitHub release](https://github.com/bbo-lab/bbo-labelgui-qt/releases).
